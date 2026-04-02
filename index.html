@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeroDevs OSS Security Brief Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f9f9f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e3;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+    .logo {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #C0392B;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .fg { display: flex; flex-direction: column; gap: 5px; }
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #888;
+    }
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      color: #111;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+    select:focus { outline: none; border-color: #C0392B; }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #333; }
+    .divider {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 1.25rem 0;
+    }
+    .steps {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.8;
+    }
+    .steps strong { color: #111; }
+    .note {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .copied {
+      display: none;
+      font-size: 13px;
+      color: #2e7d32;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">HeroDevs</div>
+    <h1>OSS Security Brief Generator</h1>
+    <p class="sub">Pick a month and year. The prompt will copy to your clipboard — paste it into Claude to generate the newsletter.</p>
+
+    <div class="row">
+      <div class="fg">
+        <label>Month</label>
+        <select id="m">
+          <option>January</option>
+          <option>February</option>
+          <option>March</option>
+          <option selected>April</option>
+          <option>May</option>
+          <option>June</option>
+          <option>July</option>
+          <option>August</option>
+          <option>September</option>
+          <option>October</option>
+          <option>November</option>
+          <option>December</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Year</label>
+        <select id="y">
+          <option>2025</option>
+          <option selected>2026</option>
+          <option>2027</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn" onclick="generate()">Copy prompt →</button>
+    <div class="copied" id="copied">Prompt copied. Paste it into Claude.</div>
+
+    <hr class="divider">
+
+    <div class="steps">
+      <strong>How to use:</strong><br>
+      1. Pick month and year, click Copy prompt<br>
+      2. Open <a href="https://claude.ai" target="_blank" style="color:#C0392B;">claude.ai</a> in a new tab<br>
+      3. Paste the prompt and hit enter<br>
+      4. Download the .docx when it's done
+    </div>
+
+    <p class="note">Takes about 2–3 minutes to generate.</p>
+  </div>
+
+  <script>
+    function generate() {
+      const m = document.getElementById('m').value;
+      const y = document.getElementById('y').value;
+
+      const prompt = `Generate the OSS Security Brief for ${m} ${y}. Your ONLY output is the finished .docx file — no summaries, no bullet lists, no code blocks for the user to run, no explanations. Research, write the script, run it, validate it, and present the file. Say one sentence when done: "${m} ${y} OSS Security Brief is ready."
+
+RESEARCH: Search each section and write it before moving to the next — do not complete all research before writing. For each section: (1) EOL — search herodevs.com blog and vulnerability directory for ${m} ${y}, then endoflife.date for OSS hitting EOL that month. (2) CVEs — search BleepingComputer, The Hacker News, CISA KEV catalog, and Rapid7 for top CVEs and exploited vulnerabilities. (3) Breach Beat — search BleepingComputer and TechCrunch for major breaches and supply chain incidents. (4) Tools — search Help Net Security "hottest open source tools ${m} ${y}" and "new infosec products ${m} ${y}". (5) Trends — find 5 distinct industry shifts, regulatory deadlines, or major reports that do not overlap with Breach Beat. Always find direct article URLs — not category pages like bleepingcomputer.com/news/security/. If you only have a category page, keep searching.
+
+SCRIPT: Use the docx npm package. Color constants: RED=C0392B, AMBER=E67E22, BLUE=2E86C1, LIGHT_GREY=F2F3F4. Use these exact functions: masthead(month,year) renders "HERODEVS  //  OSS Security Brief" in red 52pt bold, month/year in 36pt bold, tagline "Dead software is the vulnerability your scanner misses." in italic 24pt, byline "By the HeroDevs Security Research Team  |  herodevs.com" in 22pt. sectionHeader(title) renders title in 56pt bold with a red bottom border. bulletItem(label, body, url, urlLabel, badges=[]) renders a red diamond, bold label, optional badges array with type "exploited" in red or "eol" in amber, body text, then arrow and linked source label. hdTake(text) renders italic text with red left border and light grey background. introParagraph(text). footer(year) with NES CTA linking to herodevs.com/nes and copyright line. US Letter page, 1-inch margins, Calibri throughout. Write script to /home/claude/, run with node, copy output to /mnt/user-data/outputs/.
+
+VALIDATE: python3 /mnt/skills/public/docx/scripts/office/validate.py — fix and rerun if it fails.
+
+EDITORIAL RULES: 4-6 EOL items — link to herodevs.com/support/[product]-nes if HeroDevs supports that product, otherwise endoflife.date. 4-6 CVE items — supply chain compromises where a package or repo was poisoned go in Breach Beat not CVE Corner. 5-7 Breach Beat items. 6+ Tools items — always lead with HeroDevs EOLDS, other tools must be genuinely useful to developers, not link roundups. 5 Trends with no overlap with Breach Beat. One direct article URL per item, no exceptions. HD Takes are 2-3 sentences, dry and direct, peer-not-vendor tone, no exclamation points, no motivational language. Do not use TLDR as a source — use it to find stories then link the original article.`;
+
+      navigator.clipboard.writeText(prompt).then(() => {
+        document.getElementById('copied').style.display = 'block';
+        setTimeout(() => document.getElementById('copied').style.display = 'none', 4000);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = prompt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        document.getElementById('copied').style.display = 'block';
+        setTimeout(() => document.getElementById('copied').style.display = 'none', 4000);
+      });
+    }
+  </script>
+</body>
+</html>
